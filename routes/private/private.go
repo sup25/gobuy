@@ -8,7 +8,7 @@ import (
 
 func PrivateRoute(router *gin.Engine, client *mongo.Client) {
 	private := router.Group("/api/v1")
-	private.Use(middleware.AuthMiddleware())
+	private.Use(middleware.AuthMiddleware(), middleware.LoadCurrentUser(client))
 
 	// Setup all private routes
 	SetupUserRoutes(private, client)

@@ -17,6 +17,10 @@ import (
 )
 
 func main() {
+	if err := db.Connect(); err != nil {
+		log.Fatal("MongoDB connection failed:", err)
+	}
+
 	router := gin.Default()
 
 	// CORS setup

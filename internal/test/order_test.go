@@ -31,7 +31,7 @@ const (
 // requireSafeEnv skips the test unless the caller opts in with RUN_DB_TESTS=1, a database
 // is configured, and this is not production. The explicit opt-in means a developer .env
 // pointing at a dev or shared database is never written to by accident.
-// .env is loaded by config/db (without overriding existing variables), so these checks see
+// .env is loaded by config/db's init (without overriding existing variables), so these checks see
 // the same values the database connection uses.
 func requireSafeEnv(t *testing.T) {
 	t.Helper()
@@ -87,6 +87,9 @@ func reserveWithRetry(ctx context.Context, client *mongo.Client, items []orderSe
 func TestStockReservationConcurrent(t *testing.T) {
 	requireSafeEnv(t)
 
+	if err := db.Connect(); err != nil {
+		t.Fatalf("failed to connect to database (RUN_DB_TESTS=1 was set): %v", err)
+	}
 	client := db.DBInstance()
 	products := db.OpenCollection("products", client)
 

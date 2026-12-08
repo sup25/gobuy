@@ -77,45 +77,34 @@ func (c *Checker) HasPermission(user *models.User, permission Permission) bool {
 	return false
 }
 
-// isPermissionValidForRole ensures custom permissions don't exceed role boundaries
+// isPermissionValidForRole ensures custom permissions don't exceed role boundaries.
+// Deny by default: a custom permission is only valid if it is explicitly allowed for the role.
 func (c *Checker) isPermissionValidForRole(role models.UserRole, permission Permission) bool {
-	// System Admin can't be granted more permissions (already has all platform perms)
-	if role == models.RoleSystemAdmin {
+	switch role {
+	case models.RoleSystemAdmin, models.RoleCustomer:
+		// System Admin already has all platform perms; customers get only their role defaults.
+		return false
+	case models.RoleMerchantAdmin:
+		return containsPermission(rolePermissions[models.RoleMerchantAdmin], permission)
+	case models.RoleManager, models.RoleStaff:
+		// Limited to merchant-admin permissions, excluding merchant-admin-only capabilities.
+		if permission == PermissionManage || permission == MerchantOnboard {
+			return false
+		}
+		return containsPermission(rolePermissions[models.RoleMerchantAdmin], permission)
+	default:
 		return false
 	}
+}
 
-	// Merchant roles can't have platform permissions
-	if role == models.RoleMerchantAdmin || role == models.RoleManager || role == models.RoleStaff {
-		platformPerms := []Permission{
-			PlatformManageMerchants,
-			PlatformViewAnalytics,
-			PlatformManageUsers,
-			PlatformManageRoles,
-		}
-		for _, pp := range platformPerms {
-			if permission == pp {
-				return false
-			}
+// containsPermission reports whether p is present in list
+func containsPermission(list []Permission, p Permission) bool {
+	for _, item := range list {
+		if item == p {
+			return true
 		}
 	}
-
-	// Customer can't have admin/management permissions
-	if role == models.RoleCustomer {
-		restrictedPerms := []Permission{
-			ProductCreate, ProductUpdate, ProductDelete,
-			OrderUpdate, OrderDelete,
-			InventoryCreate, InventoryUpdate, InventoryDelete,
-			PaymentRefund,
-			PermissionManage,
-		}
-		for _, rp := range restrictedPerms {
-			if permission == rp {
-				return false
-			}
-		}
-	}
-
-	return true
+	return false
 }
 
 // HasPermissionForResource checks permission with merchant scope validation
