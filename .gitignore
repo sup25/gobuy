@@ -3,10 +3,10 @@
 *.dll
 *.so
 *.dylib
-gobuy-server # Your executable name
+# Your executable name
+/gobuy-server
 
 # Build cache, test results, etc.
-/pkg/
 /bin/
 .idea/
 .vscode/

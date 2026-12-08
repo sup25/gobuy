@@ -39,8 +39,7 @@ Go REST API backend for a multi-merchant e-commerce marketplace ("gobuy-server")
 - Commit style: conventional-ish (`feat(api): ...`).
 
 ## Gotchas
-- `.gitignore` contains `/pkg/`, and `pkg/` is currently **not tracked by git** (`git ls-files pkg` is empty). Likely a mistake; shared middleware/utils would be lost on clone. Confirm with the owner before changing.
-- `routes/public/webhook.go` wires `/webhooks/stripe` to `paymentController.CreatePaymentIntentController`, not `StripeWebhookHandler` in `internal/webhooks/stripe/stripe.go` — looks like a bug; the real webhook handler appears unrouted.
+- `/webhooks/stripe` is routed to `stripeHandler.StripeWebhookHandler` in `routes/public/webhook.go` (no auth; requests are verified by the Stripe signature).
 - `internal/test/order_test.go` hardcodes a product ID and hits the real DB configured in `.env`; don't run it against production data.
 - Server seeds an admin/manager on every startup and runs a background goroutine (every 1 min) that releases expired pending orders' stock.
 - Paths in `.air.toml` are Windows-style (`tmp\main.exe`).
@@ -52,7 +51,7 @@ Last commits (newest first): `added payment create intent functionality`, `imple
 Uncommitted, in-progress work (large; not yet committed):
 - **Merchants / Stripe Connect**: new `internal/merchant/` + `routes/private/merchant.go`, `config/cloudinary/`.
 - **Orders**: new `internal/order/` (controller, model, service, expiry job) + `routes/private/order.go`; stock-reservation concurrency test in `internal/test/`.
-- **Payments refactor**: old `internal/payment/payment.go` and `routes/public/payment.go` deleted, replaced by `internal/payment/{controller,services}` and `routes/private/payment.go`; new `internal/webhooks/stripe/` + `routes/public/webhook.go` (routing issue above).
+- **Payments refactor**: old `internal/payment/payment.go` and `routes/public/payment.go` deleted, replaced by `internal/payment/{controller,services}` and `routes/private/payment.go`; new `internal/webhooks/stripe/` + `routes/public/webhook.go` (`/webhooks/stripe` now routed to `StripeWebhookHandler`).
 - **Routes reorganized**: `routes/private/product_routes.go` and `routes/public/product.go` deleted in favour of `routes/private/{product,category}.go`.
 - Modified: `cmd/server/main.go`, `config/db/{connection,seed}.go`, product/category controllers+services+model, user model, `go.mod/go.sum`, `.gitignore`.
 - Also untracked: `.supra/` (orchestrator state, not project code).
