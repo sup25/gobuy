@@ -14,84 +14,101 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// SeedAdminAndManager inserts default system admin and a sample merchant admin
 func SeedAdminAndManager(client *mongo.Client) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	userCollection := client.Database(dbName).Collection("users")
+	merchantCollection := client.Database(dbName).Collection("merchants")
 
-	// Create a demo merchant ObjectID (you can generate a new one or use a fixed one)
 	demoMerchantID := primitive.NewObjectID()
 
-	// System Admin permissions - ONLY platform management
+	// ─── Permissions ──────────────────────────────────────────────────────────
+
 	systemAdminPermissions := []string{
-		// Platform permissions only
 		permissions.PlatformManageMerchants.String(),
 		permissions.PlatformViewAnalytics.String(),
 		permissions.PlatformManageUsers.String(),
 		permissions.PlatformManageRoles.String(),
-		// Permission management
 		permissions.PermissionManage.String(),
 	}
 
-	// Merchant Admin permissions - FULL control over their shop
 	merchantAdminPermissions := []string{
-		// Products - full access
 		permissions.ProductCreate.String(),
 		permissions.ProductRead.String(),
 		permissions.ProductUpdate.String(),
 		permissions.ProductDelete.String(),
 		permissions.ProductList.String(),
-		// Orders - full access
 		permissions.OrderCreate.String(),
 		permissions.OrderRead.String(),
 		permissions.OrderUpdate.String(),
 		permissions.OrderDelete.String(),
 		permissions.OrderList.String(),
-		// Inventory - full access
 		permissions.InventoryCreate.String(),
 		permissions.InventoryRead.String(),
 		permissions.InventoryUpdate.String(),
 		permissions.InventoryDelete.String(),
-		// Users - full access (their staff)
 		permissions.UserCreate.String(),
 		permissions.UserRead.String(),
 		permissions.UserUpdate.String(),
 		permissions.UserDelete.String(),
 		permissions.UserList.String(),
-		// Payment - full access
 		permissions.PaymentProcess.String(),
 		permissions.PaymentRefund.String(),
 		permissions.PaymentView.String(),
 	}
 
-	// Manager permissions - limited operational access
 	managerPermissions := []string{
-		// Products - full access
 		permissions.ProductCreate.String(),
 		permissions.ProductRead.String(),
 		permissions.ProductUpdate.String(),
 		permissions.ProductDelete.String(),
 		permissions.ProductList.String(),
-		// Orders - full access
 		permissions.OrderCreate.String(),
 		permissions.OrderRead.String(),
 		permissions.OrderUpdate.String(),
 		permissions.OrderDelete.String(),
 		permissions.OrderList.String(),
-		// Inventory - full access
 		permissions.InventoryCreate.String(),
 		permissions.InventoryRead.String(),
 		permissions.InventoryUpdate.String(),
 		permissions.InventoryDelete.String(),
-		// Users - read only
 		permissions.UserRead.String(),
 		permissions.UserList.String(),
-		// Payment - view and process only (no refunds)
 		permissions.PaymentProcess.String(),
 		permissions.PaymentView.String(),
 	}
+
+	// ─── Seed merchant document ───────────────────────────────────────────────
+
+	merchantCount, err := merchantCollection.CountDocuments(ctx, bson.M{"_id": demoMerchantID})
+	if err != nil {
+		return fmt.Errorf("failed to check existing merchants: %v", err)
+	}
+
+	if merchantCount == 0 {
+		merchantDoc := bson.M{
+			"_id":               demoMerchantID,
+			"name":              "Demo Merchant Shop",
+			"email":             "merchant@example.com",
+			"owner_id":          primitive.NilObjectID, // updated after user inserted
+			"stripe_account_id": "",
+			"status":            "pending",
+			"charges_enabled":   false,
+			"payouts_enabled":   false,
+			"created_at":        time.Now(),
+			"updated_at":        time.Now(),
+		}
+		_, err = merchantCollection.InsertOne(ctx, merchantDoc)
+		if err != nil {
+			return fmt.Errorf("failed to insert merchant: %v", err)
+		}
+		fmt.Println("Demo merchant document seeded")
+	} else {
+		fmt.Println("Demo merchant already exists, skipping")
+	}
+
+	// ─── Users to seed ────────────────────────────────────────────────────────
 
 	usersToSeed := []struct {
 		User        models.User
@@ -103,7 +120,7 @@ func SeedAdminAndManager(client *mongo.Client) error {
 				Name:       "System Admin",
 				Email:      "admin@gobuy.com",
 				Role:       models.RoleSystemAdmin,
-				MerchantID: nil, // System admin doesn't belong to any merchant
+				MerchantID: nil,
 			},
 			Password:    "@Hala_madrid123",
 			Permissions: systemAdminPermissions,
@@ -113,7 +130,7 @@ func SeedAdminAndManager(client *mongo.Client) error {
 				Name:       "Demo Merchant",
 				Email:      "merchant@example.com",
 				Role:       models.RoleMerchantAdmin,
-				MerchantID: &demoMerchantID, // Pointer to ObjectID
+				MerchantID: &demoMerchantID,
 			},
 			Password:    "@Hala_madrid123",
 			Permissions: merchantAdminPermissions,
@@ -123,15 +140,16 @@ func SeedAdminAndManager(client *mongo.Client) error {
 				Name:       "Demo Manager",
 				Email:      "manager@example.com",
 				Role:       models.RoleManager,
-				MerchantID: &demoMerchantID, // Same merchant as the merchant admin
+				MerchantID: &demoMerchantID,
 			},
 			Password:    "@Hala_madrid123",
 			Permissions: managerPermissions,
 		},
 	}
 
+	// ─── Insert users ─────────────────────────────────────────────────────────
+
 	for _, seedData := range usersToSeed {
-		// Check if user already exists
 		count, err := userCollection.CountDocuments(ctx, bson.M{"email": seedData.User.Email})
 		if err != nil {
 			return fmt.Errorf("failed to check existing users: %v", err)
@@ -142,7 +160,6 @@ func SeedAdminAndManager(client *mongo.Client) error {
 			continue
 		}
 
-		// Hash password
 		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(seedData.Password), bcrypt.DefaultCost)
 		if err != nil {
 			return fmt.Errorf("failed to hash password: %v", err)
@@ -154,9 +171,27 @@ func SeedAdminAndManager(client *mongo.Client) error {
 		seedData.User.IsEmailVerified = true
 		seedData.User.Permissions = seedData.Permissions
 
-		_, err = userCollection.InsertOne(ctx, seedData.User)
+		result, err := userCollection.InsertOne(ctx, seedData.User)
 		if err != nil {
 			return fmt.Errorf("failed to insert %s: %v", seedData.User.Email, err)
+		}
+
+		insertedUserID := result.InsertedID.(primitive.ObjectID)
+
+		// update merchant owner_id once merchant_admin is inserted
+		if seedData.User.Role == models.RoleMerchantAdmin {
+			_, err = merchantCollection.UpdateOne(
+				ctx,
+				bson.M{"_id": demoMerchantID},
+				bson.M{"$set": bson.M{
+					"owner_id":   insertedUserID,
+					"updated_at": time.Now(),
+				}},
+			)
+			if err != nil {
+				return fmt.Errorf("failed to update merchant owner_id: %v", err)
+			}
+			fmt.Println("Merchant owner_id updated to:", insertedUserID.Hex())
 		}
 
 		merchantInfo := "no merchant"
@@ -164,11 +199,12 @@ func SeedAdminAndManager(client *mongo.Client) error {
 			merchantInfo = seedData.User.MerchantID.Hex()
 		}
 
-		fmt.Printf("%s (%s) user seeded with %d permissions [Merchant: %s]\n",
+		fmt.Printf("%s (%s) seeded with %d permissions [Merchant: %s]\n",
 			seedData.User.Email,
 			seedData.User.Role,
 			len(seedData.Permissions),
-			merchantInfo)
+			merchantInfo,
+		)
 	}
 
 	return nil

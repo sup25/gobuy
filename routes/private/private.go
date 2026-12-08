@@ -12,5 +12,10 @@ func PrivateRoute(router *gin.Engine, client *mongo.Client) {
 
 	// Setup all private routes
 	SetupUserRoutes(private, client)
+	SetupCategoryRoutes(private, client)
 	SetupProductRoutes(private, client)
+	SetupOrderRoutes(private, client)
+	SetupMerchantRoutes(private, client)
+	SetupPaymentRoutes(private, client)
+
 }

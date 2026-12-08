@@ -12,3 +12,5 @@ gobuy-server # Your executable name
 .vscode/
 tmp/
 .env
+.test
+/test/

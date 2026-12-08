@@ -16,9 +16,17 @@ var (
 )
 
 func init() {
-	// Load env ONCE
-	if err := godotenv.Load(".env"); err != nil {
-		log.Println("Warning: .env file not found")
+	// try multiple paths so it works both normally and in tests
+	paths := []string{
+		".env",
+		"../../.env",
+		"../../../.env",
+	}
+
+	for _, path := range paths {
+		if err := godotenv.Load(path); err == nil {
+			break // loaded successfully
+		}
 	}
 
 	dbName = os.Getenv("DATABASE_NAME")

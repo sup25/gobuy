@@ -3,11 +3,14 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/stripe/stripe-go/v76"
 	"github.com/sup25/gobuy/config/db"
+	"github.com/sup25/gobuy/internal/order/job"
 
 	privateRoutes "github.com/sup25/gobuy/routes/private"
 	publicRoutes "github.com/sup25/gobuy/routes/public"
@@ -49,6 +52,12 @@ func main() {
 	if err := db.CreateIndexes(mongoClient); err != nil {
 		log.Fatal("Index creation failed:", err)
 	}
+	// Start expiry job
+	expiryJob := job.NewExpiryJob(mongoClient)
+	expiryJob.Start()
+
+	//Stripe
+	stripe.Key = os.Getenv("STRIPE_SECRET_KEY")
 
 	// Register routes
 	publicRoutes.PublicRoute(router, mongoClient)

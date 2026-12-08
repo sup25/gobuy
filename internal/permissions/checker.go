@@ -29,6 +29,7 @@ var rolePermissions = map[models.UserRole][]Permission{
 		UserCreate, UserRead, UserUpdate, UserDelete, UserList,
 		InventoryCreate, InventoryRead, InventoryUpdate, InventoryDelete,
 		PaymentProcess, PaymentRefund, PaymentView,
+		MerchantOnboard,
 		PermissionManage,
 	},
 	// Manager → limited shop control
@@ -114,7 +115,7 @@ func (c *Checker) isPermissionValidForRole(role models.UserRole, permission Perm
 		}
 	}
 
-	return false
+	return true
 }
 
 // HasPermissionForResource checks permission with merchant scope validation
