@@ -57,4 +57,5 @@ Uncommitted, in-progress work (large; not yet committed):
 - Also untracked: `.supra/` (orchestrator state, not project code).
 
 ## Recent Commits & PRs
+- 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] docs: update ai-context.md for supra/i-ll-check-the-staged-diff-first-1209-1010 | PR #1 (open) https://github.com/sup25/gobuy/pull/1
 - 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] I'll check the staged diff first so the message matches what changed. | status: committed
