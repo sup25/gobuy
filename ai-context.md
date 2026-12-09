@@ -60,6 +60,7 @@ All of the following are committed on `main`:
 - No backend endpoints exist yet for the landing page. Candidates to add here: a referral form endpoint, newsletter signup, and a contact endpoint for the "Get in Touch" CTA.
 
 ## Recent Commits & PRs
+- 2026-12-09 [`supra/docs-refresh-ai-context-md-with--1209-1232`] docs: refresh ai-context.md with latest project state | PR #2 (open) https://github.com/sup25/gobuy/pull/2
 - 2026-12-09 [`main`] merge: PR #1 merged as `fe6b50b` | status: merged
 - 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] PR #1 — https://github.com/sup25/gobuy/pull/1 | status: merged
 - 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] c29cc0c docs: record PR #1 in ai-context.md | status: committed
