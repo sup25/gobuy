@@ -37,7 +37,7 @@ type User struct {
 	GoogleID                 string              `bson:"google_id,omitempty" json:"google_id,omitempty"`
 	Role                     UserRole            `bson:"role" json:"role"`
 	MerchantID               *primitive.ObjectID `bson:"merchant_id,omitempty" json:"merchant_id,omitempty"`
-	Permissions              []string            `bson:"permissions" json:"permissions"`
+	Permissions              []string            `bson:"permissions,omitempty" json:"permissions"`
 	IsEmailVerified          bool                `bson:"is_email_verified" json:"is_email_verified"`
 	CreatedAt                time.Time           `bson:"created_at" json:"created_at"`
 	UpdatedAt                time.Time           `bson:"updated_at" json:"updated_at"`
@@ -55,14 +55,15 @@ type LoginResponse struct {
 }
 
 type UserResponse struct {
-	ID              primitive.ObjectID `json:"id"`
-	Name            string             `json:"name"`
-	Email           string             `json:"email"`
-	Role            string             `json:"role"`
-	Permissions     []string           `json:"permissions"`
-	IsEmailVerified bool               `json:"is_email_verified"`
-	CreatedAt       time.Time          `json:"created_at"`
-	UpdatedAt       time.Time          `json:"updated_at"`
+	ID              primitive.ObjectID  `json:"id"`
+	Name            string              `json:"name"`
+	Email           string              `json:"email"`
+	Role            string              `json:"role"`
+	Permissions     []string            `json:"permissions"`
+	IsEmailVerified bool                `json:"is_email_verified"`
+	CreatedAt       time.Time           `json:"created_at"`
+	UpdatedAt       time.Time           `json:"updated_at"`
+	MerchantID      *primitive.ObjectID `json:"merchant_id,omitempty"`
 }
 
 // ============ End Response DTOs ============
@@ -89,6 +90,7 @@ func (u *User) ToResponse() UserResponse {
 		Name:            u.Name,
 		Email:           u.Email,
 		Role:            u.Role.String(),
+		MerchantID:      u.MerchantID,
 		Permissions:     permissions,
 		IsEmailVerified: u.IsEmailVerified,
 		CreatedAt:       u.CreatedAt,

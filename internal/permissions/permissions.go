@@ -52,6 +52,11 @@ const (
 	PaymentView    Permission = "payment:view"
 )
 
+// Merchant permissions
+const (
+	MerchantOnboard Permission = "merchant:onboard"
+)
+
 // Permission management
 const (
 	PermissionManage Permission = "permission:manage"
@@ -70,6 +75,8 @@ func AllPermissions() []Permission {
 		InventoryCreate, InventoryRead, InventoryUpdate, InventoryDelete,
 		// Payment
 		PaymentProcess, PaymentRefund, PaymentView,
+		// Merchant
+		MerchantOnboard,
 		// Permission management
 		PermissionManage,
 		// Platform
