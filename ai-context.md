@@ -55,3 +55,6 @@ Uncommitted, in-progress work (large; not yet committed):
 - **Routes reorganized**: `routes/private/product_routes.go` and `routes/public/product.go` deleted in favour of `routes/private/{product,category}.go`.
 - Modified: `cmd/server/main.go`, `config/db/{connection,seed}.go`, product/category controllers+services+model, user model, `go.mod/go.sum`, `.gitignore`.
 - Also untracked: `.supra/` (orchestrator state, not project code).
+
+## Recent Commits & PRs
+- 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] I'll check the staged diff first so the message matches what changed. | status: committed
