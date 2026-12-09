@@ -43,19 +43,25 @@ Go REST API backend for a multi-merchant e-commerce marketplace ("gobuy-server")
 - `internal/test/order_test.go` hardcodes a product ID and hits the real DB configured in `.env`; don't run it against production data.
 - Server seeds an admin/manager on every startup and runs a background goroutine (every 1 min) that releases expired pending orders' stock.
 - Paths in `.air.toml` are Windows-style (`tmp\main.exe`).
-- Working tree is mid-refactor with many uncommitted changes (see below).
+
+## Implemented features
+All of the following are committed on `main`:
+- Merchants / Stripe Connect (`internal/merchant/`, `routes/private/merchant.go`), Cloudinary config (`config/cloudinary/`).
+- Orders with stock reservation and expiry job (`internal/order/`, `routes/private/order.go`), plus the stock-reservation concurrency test.
+- Payments (`internal/payment/{controller,services}`, `routes/private/payment.go`) and Stripe webhooks (`internal/webhooks/stripe/`, `routes/public/webhook.go`).
+- Product/category routes consolidated into `routes/private/{product,category}.go`.
 
 ## Current state (git)
-Last commits (newest first): `added payment create intent functionality`, `implement logout, me route and added permission`, `feat(auth): ... google login`, `feat(api): get userProfile api`, `feat(api): add login and register endpoints...`, `feat: Initial setup with Go module and basic Gin server` (6 commits total on `main`).
+- Branch `main`, working tree clean, in sync with `origin/main` at `fe6b50b` (merge of PR #1). Other local branches: `backup-branch`, and `supra/i-ll-check-the-staged-diff-first-1209-1010` (already merged).
+- Verify with `git status -sb` in this repo before relying on it; this section is a snapshot.
 
-Uncommitted, in-progress work (large; not yet committed):
-- **Merchants / Stripe Connect**: new `internal/merchant/` + `routes/private/merchant.go`, `config/cloudinary/`.
-- **Orders**: new `internal/order/` (controller, model, service, expiry job) + `routes/private/order.go`; stock-reservation concurrency test in `internal/test/`.
-- **Payments refactor**: old `internal/payment/payment.go` and `routes/public/payment.go` deleted, replaced by `internal/payment/{controller,services}` and `routes/private/payment.go`; new `internal/webhooks/stripe/` + `routes/public/webhook.go` (`/webhooks/stripe` now routed to `StripeWebhookHandler`).
-- **Routes reorganized**: `routes/private/product_routes.go` and `routes/public/product.go` deleted in favour of `routes/private/{product,category}.go`.
-- Modified: `cmd/server/main.go`, `config/db/{connection,seed}.go`, product/category controllers+services+model, user model, `go.mod/go.sum`, `.gitignore`.
-- Also untracked: `.supra/` (orchestrator state, not project code).
+## Frontend sibling (`gobuyclient`) and backend coverage
+- `gobuyclient` (Next.js, `C:\Users\ASUS\Desktop\CODE\gobuyclient`) now has an auth route group (`app/(auth)/login`, `app/(auth)/register`) and a `/test` Bright Futures children's-care landing page built from Figma (`app/test/`, `components/test/*`).
+- No backend endpoints exist yet for the landing page. Candidates to add here: a referral form endpoint, newsletter signup, and a contact endpoint for the "Get in Touch" CTA.
 
 ## Recent Commits & PRs
-- 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] docs: update ai-context.md for supra/i-ll-check-the-staged-diff-first-1209-1010 | PR #1 (open) https://github.com/sup25/gobuy/pull/1
-- 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] I'll check the staged diff first so the message matches what changed. | status: committed
+- 2026-12-09 [`main`] merge: PR #1 merged as `fe6b50b` | status: merged
+- 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] PR #1 — https://github.com/sup25/gobuy/pull/1 | status: merged
+- 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] c29cc0c docs: record PR #1 in ai-context.md | status: committed
+- 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] 926e17b docs: update ai-context.md for supra/i-ll-check-the-staged-diff-first-1209-1010 | status: committed
+- 2026-12-09 [`supra/i-ll-check-the-staged-diff-first-1209-1010`] 4883b24 I'll check the staged diff first so the message matches what changed. | status: committed
